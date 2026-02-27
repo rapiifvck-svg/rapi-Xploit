@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+
+<html lang="id">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>rapXploit999 - Military Cyber Ops</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+
+        /* Global & Root Variables */
+
+        :root {
+
+            --bg-color: #0c0c0c;
+
+            --text-color: #00ff00;
+
+            --warning-color: #ffaa00;
+
+            --error-color: #ff0000;
+
+            --info-color: #00ffff;
+
+        }
+
+        
+
+        /* Reset CSS */
+
+        * {
+
+            margin: 0;
+
+            padding: 0;
+
+            box-sizing: border-box;
+
+        }
+
+        
+
+        body {
+
+            background: #050505;
+
+            color: #0ff;
+
+            font-family: 'Courier New', monospace;
+
+            overflow: hidden;
+
+            height: 100vh;
+
+            width: 100vw;
+
+            opacity: 1; /* Langsung aktif */
+
+        }
+
+        .grid-bg {
+
+            position: absolute;
+
+            top: 0; left: 0;
+
+            width: 100%; height: 100%;
+
+            background-image:
+
+                linear-gradient(rgba(0,255,255,0.1) 1px, transparent 1px),
+
+                linear-gradient(90deg, rgba(0,255,255,0.1) 1px, transparent 1px);
+
+            background-size: 50px 50px;
+
+            z-index: 0;
+
+            opacity: 0.2;
+
+        }
+
+        .scanline {
+
+            position: absolute;
+
+            top: 0; left: 0;
+
+            width: 100%; height: 100%;
+
+            background: linear-gradient(to bottom, transparent 50%, rgba(0,255,255,0.02) 51%);
+
+            background-size: 100% 4px;
+
+            z-index: 1;
+
+            pointer-events: none;
+
+        }
+
+        .bg-terminal {
+
+            position: absolute;
+
+            top: 0; left: 0;
+
+            width: 100%; height: 100%;
+
+            padding: 20px;
+
+            overflow: hidden;
+
+            filter: blur(3px) brightness(0.3);
+
+            z-index: 1;
+
+        }
+
+        .log-line {
+
+            margin: 2px 0;
+
+            font-size: 12px;
+
+            opacity: 0.7;
+
+            white-space: nowrap;
+
+        }
+
+        .lock-overlay {
+
+            position: fixed;
+
+            top: 0; left: 0;
+
+            width: 100%; height: 100%;
+
+            background: rgba(0,0,0,0.95);
+
+            display: flex;
+
+            flex-direction: column;
+
+            justify-content: center;
+
+            align-items: center;
+
+            z-index: 1000;
+
+            border: 2px solid #ff0000;
+
+        }
+
+        .lock-content {
+
+            text-align: center;
+
+            max-width: 800px;
+
+            padding: 40px;
+
+            border: 1px solid #333;
+
+            background: rgba(10,10,10,0.8);
+
+            box-shadow: 0 0 50px rgba(255,0,0,0.5);
+
+        }
+
+        .badge {
+
+            font-size: 4em;
+
+            color: #ff0000;
+
+            margin-bottom: 20px;
+
+            text-shadow: 0 0 20px #ff0000;
+
+        }
+
+        .title {
+
+            font-size: 3em;
+
+            font-weight: bold;
+
+            color: #fff;
+
+            text-shadow: 0 0 10px #ff0000;
+
+            margin-bottom: 10px;
+
+            letter-spacing: 5px;
+
+        }
+
+        .subtitle {
+
+            font-size: 1.5em;
+
+            color: #ffaa00;
+
+            margin-bottom: 30px;
+
+            text-transform: uppercase;
+
+        }
+
+        .timer-container {
+
+            margin: 30px 0;
+
+            padding: 20px;
+
+            border: 2px dashed #ff0000;
+
+            background: rgba(0,0,0,0.5);
+
+        }
+
+        .timer-label {
+
+            font-size: 1.2em;
+
+            color: #aaa;
+
+            margin-bottom: 10px;
+
+        }
+
+        .timer-value {
+
+            font-size: 2.2em; /* Sedikit kecil agar muat */
+
+            color: #0ff;
+
+            font-family: 'Courier New', monospace;
+
+            letter-spacing: 1px; /* Sedikit renggang */
+
+            text-shadow: 0 0 10px #0ff;
+
+            word-break: break-all; /* Memastikan teks bisa putus baris */
+
+            white-space: normal; /* Memungkinkan teks untuk wrap */
+
+        }
+
+        .warning {
+
+            color: #ff0000;
+
+            font-size: 1.2em;
+
+            margin-top: 20px;
+
+            animation: blink 1s infinite;
+
+        }
+
+        @keyframes blink {
+
+            0%,50% { opacity: 1; }
+
+            51%,100% { opacity: 0.3; }
+
+        }
+
+        .watermark {
+
+            position: fixed;
+
+            bottom: 10px; right: 10px;
+
+            font-size: 0.8em;
+
+            color: #555;
+
+            z-index: 2;
+
+        }
+
+        /* Responsive adjustments */
+
+        @media (max-width: 768px) {
+
+            .title { font-size: 2em; }
+
+            .subtitle { font-size: 1em; }
+
+            .timer-value { font-size: 1.5em; }
+
+            .lock-content { padding: 20px; }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="grid-bg"></div>
+
+    <div class="scanline"></div>
+
+    
+
+    <div class="bg-terminal" id="bgTerminal"></div>
+
+    
+
+    <div class="lock-overlay">
+
+        <div class="lock-content">
+
+            <i class="fas fa-shield-alt badge"></i>
+
+            <div class="title">RAPXPLOIT999</div>
+
+            <div class="subtitle">Militech Cyber Command // DPO DIVISION</div>
+
+            
+
+            <div class="timer-container">
+
+                <div class="timer-label">ESTIMATED DECRYPTION TIME REMAINING</div>
+
+                <div class="timer-value" id="decryptTimer"></div> <!-- Ini akan diisi oleh JS -->
+
+                <div class="timer-label"></div> <!-- Label untuk units (e.g., "DAYS, HOURS, MINUTES, SECONDS") -->
+
+            </div>
+
+            
+
+            <div class="warning">
+
+                <i class="fas fa-exclamation-triangle"></i> SYSTEM LOCKED - UNAUTHORIZED ACCESS DETECTED <i class="fas fa-exclamation-triangle"></i>
+
+            </div>
+
+            
+
+            <div style="margin-top: 20px; color: #666; font-size: 0.9em;">
+
+                CLASSIFIED // TOP SECRET // EYES ONLY
+
+            </div>
+
+        </div>
+
+    </div>
+
+    
+
+    <div class="watermark">
+
+        rapXploit999 v1.0.9 // Dardcor Systems
+
+    </div>
+
+    
+
+    <script>
+
+        const bgTerminal = document.getElementById('bgTerminal');
+
+        const logs = [
+
+            "Initializing cyber weapon protocols...",
+
+            "Bypassing firewall encryption...",
+
+            "Injecting rootkit payload...",
+
+            "Establishing C2 channel...",
+
+            "Exfiltrating sensitive data...",
+
+            "Erasing digital footprints...",
+
+            "Deploying zero-day exploit...",
+
+            "Compromising host system...",
+
+            "Escalating privileges...",
+
+            "Installing persistence module...",
+
+            "Encrypting target files...",
+
+            "Ransom note deployed...",
+
+            "Alert: Intrusion detected by SOC",
+
+            "Counter-forensics active...",
+
+            "Data exfiltration 87% complete...",
+
+            "WAF evasion successful...",
+
+            "Botnet swarm initiated...",
+
+            "DDoS amplification in progress...",
+
+            "Target server unresponsive...",
+
+            "Operation: BLACKOUT successful..."
+
+        ];
+
+        let logIndex = 0;
+
+        const maxLogs = 50;
+
+        function addLogToBackgroundTerminal() {
+
+            if (bgTerminal.childElementCount >= maxLogs) {
+
+                bgTerminal.removeChild(bgTerminal.firstChild);
+
+            }
+
+            const msg = logs[logIndex % logs.length];
+
+            logIndex++;
+
+            const line = document.createElement('div');
+
+            line.className = 'log-line';
+
+            line.textContent = `[${new Date().toLocaleTimeString('en-US', {hour12:false})}] ${msg}`;
+
+            bgTerminal.appendChild(line);
+
+        }
+
+        setInterval(addLogToBackgroundTerminal, 100);
+
+        // Timer Dekripsi Real-time
+
+        const decryptTimerEl = document.getElementById('decryptTimer');
+
+        const timerLabelUnitsEl = document.querySelector('.timer-container > .timer-label:last-of-type'); // Label untuk Hari, Jam, Menit, Detik
+
+        // Menggunakan BigInt untuk angka yang sangat besar
+
+        let initialHours = BigInt("6666666666666666666666666666");
+
+        let totalUnlockSeconds = initialHours * BigInt(3600); // Konversi jam ke detik
+
+        function formatTimeBigInt(totalSecondsBigInt) {
+
+            if (totalSecondsBigInt < 0n) totalSecondsBigInt = 0n;
+
+            const ONE_MINUTE = 60n;
+
+            const ONE_HOUR = ONE_MINUTE * 60n;
+
+            const ONE_DAY = ONE_HOUR * 24n;
+
+            const days = totalSecondsBigInt / ONE_DAY;
+
+            const remainingSecondsAfterDays = totalSecondsBigInt % ONE_DAY;
+
+            const hours = remainingSecondsAfterDays / ONE_HOUR;
+
+            const remainingSecondsAfterHours = remainingSecondsAfterDays % ONE_HOUR;
+
+            const minutes = remainingSecondsAfterHours / ONE_MINUTE;
+
+            const seconds = remainingSecondsAfterHours % ONE_MINUTE;
+
+            const pad = (num) => num.toString().padStart(2, '0');
+
+            let timeUnits = [];
+
+            let unitsText = [];
+
+            if (days > 0n) {
+
+                timeUnits.push(days.toLocaleString('id-ID'));
+
+                unitsText.push("Hari");
+
+            }
+
+            if (hours > 0n || days > 0n) { // Tampilkan jam jika ada hari, atau jika jam adalah unit terbesar
+
+                timeUnits.push(pad(hours));
+
+                unitsText.push("Jam");
+
+            }
+
+            if (minutes > 0n || hours > 0n || days > 0n) { // Tampilkan menit jika ada jam, atau jika menit adalah unit terbesar
+
+                timeUnits.push(pad(minutes));
+
+                unitsText.push("Menit");
+
+            }
+
+            timeUnits.push(pad(seconds)); // Detik selalu ditampilkan
+
+            unitsText.push("Detik");
+
+            return {
+
+                value: timeUnits.join(', '),
+
+                units: unitsText.join(', ')
+
+            };
+
+        }
+
+        // Tampilan awal
+
+        const initialFormattedTime = formatTimeBigInt(totalUnlockSeconds);
+
+        decryptTimerEl.textContent = initialFormattedTime.value;
+
+        timerLabelUnitsEl.textContent = initialFormattedTime.units;
+
+        // Perbarui setiap detik
+
+        let countdownInterval = setInterval(() => {
+
+            if (totalUnlockSeconds > 0n) {
+
+                totalUnlockSeconds--;
+
+                const formattedTime = formatTimeBigInt(totalUnlockSeconds);
+
+                decryptTimerEl.textContent = formattedTime.value;
+
+                timerLabelUnitsEl.textContent = formattedTime.units;
+
+            } else {
+
+                clearInterval(countdownInterval); // Hentikan interval
+
+                decryptTimerEl.textContent = "00 Detik";
+
+                timerLabelUnitsEl.textContent = "DECRYPTED - ACCESS RESTORED";
+
+                decryptTimerEl.style.color = '#00ff00';
+
+                decryptTimerEl.style.textShadow = '0 0 10px #00ff00';
+
+            }
+
+        }, 1000);
+
+    </script>
+
+</body>
+
+</html>
